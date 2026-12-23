@@ -1,0 +1,6 @@
+*.csv
+!assets/metrics.csv
+artifacts/distilbert/
+__pycache__/
+.venv/
+.pdm-python
