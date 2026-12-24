@@ -1,4 +1,6 @@
+import html
 import os
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -6,6 +8,20 @@ import streamlit as st
 from phishing import PhishingPredictor
 
 st.set_page_config(page_title="PhishGuard", page_icon="🛡", layout="wide")
+css = Path(__file__).with_name("style.css").read_text(encoding="utf-8")
+st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+
+
+def result_card(p, threshold):
+    bad = p >= threshold
+    kind, icon = ("bad", "&#9888;") if bad else ("good", "&#10004;")
+    title = "Likely phishing" if bad else "Likely legitimate"
+    note = ("Do not click links or share your data." if bad
+            else "Still check the sender before you act.")
+    st.markdown(
+        f'<div class="result {kind}"><div class="result-head"><span>{icon} {title}</span>'
+        f'<b>{p:.1%}</b></div><div class="bar"><i style="width:{p * 100:.1f}%"></i></div>'
+        f'<p>Phishing probability. {note}</p></div>', unsafe_allow_html=True)
 
 
 @st.cache_resource(show_spinner="Loading models...")
@@ -26,7 +42,10 @@ def load():
 
 
 predictor = load()
-st.title("🛡 PhishGuard: Phishing Email Detector")
+st.markdown(
+    '<div class="hero"><h1>&#128737; PhishGuard</h1>'
+    '<p>Paste an email and check whether it looks like phishing.</p></div>',
+    unsafe_allow_html=True)
 model = st.sidebar.selectbox("Model", predictor.models, index=len(predictor.models) - 1)
 threshold = st.sidebar.slider("Phishing threshold", 0.1, 0.9, 0.5, 0.05)
 st.sidebar.caption("Trained on older English emails. Always verify suspicious messages yourself.")
@@ -42,16 +61,12 @@ with single:
             st.warning("Please enter the email text.")
         else:
             p = float(predictor.predict([text], model)[0])
-            if p >= threshold:
-                st.error("Likely PHISHING: do not click links or share data.")
-            else:
-                st.success("Likely LEGITIMATE")
-            st.metric("Phishing probability", f"{p:.1%}")
-            st.progress(p)
+            result_card(p, threshold)
             words = predictor.top_words(text)
             if words:
-                st.caption("Suspicious words according to the TF-IDF baseline")
-                st.bar_chart(pd.DataFrame(words, columns=["word", "score"]).set_index("word"))
+                chips = "".join(f"<span>{html.escape(w)}</span>" for w, _ in words)
+                st.markdown('<p class="label">Suspicious words (TF-IDF baseline)</p>'
+                            f'<div class="chips">{chips}</div>', unsafe_allow_html=True)
 
 with batch:
     file = st.file_uploader("CSV with 'subject' and/or 'body' columns (max 500 rows)", type="csv")

@@ -4,3 +4,7 @@ artifacts/distilbert/
 __pycache__/
 .venv/
 .pdm-python
+
+.venv*/
+.streamlit/secrets.toml
+phishing-email-detector-nlp/
