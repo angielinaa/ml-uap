@@ -54,4 +54,4 @@ Older English emails, the positive class includes spam, and the classes come fro
 sources, so real-world performance is likely lower.
 
 ## Live Demo
-https://YOUR-APP.streamlit.app
+https://nama-app-mu.streamlit.app
