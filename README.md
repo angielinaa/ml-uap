@@ -9,8 +9,8 @@ https://www.kaggle.com/datasets/avnbluefox/avn-phishing-email-classification-dat
 (59436 rows, 45367 after cleaning).
 
 ## Installation
-    git clone https://github.com/USERNAME/phishing-email-detection-bilstm-distilbert
-    cd phishing-email-detection-bilstm-distilbert
+    git clone https://github.com/angielinaa/ml-uap
+    cd ml-uap
     pip install pdm
     pdm install
     pdm run streamlit run app.py
@@ -37,6 +37,17 @@ Without PDM: `pip install -r requirements.txt` then `streamlit run app.py`.
 ![DistilBERT confusion matrix](assets/cm_distilbert.png)
 
 Best deep learning model by F1: **DistilBERT**.
+
+## Analysis
+- **DistilBERT is the best model** (F1 0.9933): about 19 false positives and 22 false negatives
+  out of 6806 test emails. Its pretrained self-attention captures context.
+- **Bi-LSTM** (F1 0.9837) is about 0.96 points lower: about 45 false positives and 55 false
+  negatives. It learns its embeddings from scratch.
+- **TF-IDF + Logistic Regression** (F1 0.9860) slightly beats Bi-LSTM, which suggests that
+  distinctive words already separate the classes well in this dataset.
+- **The ensemble** (F1 0.9920) does not improve on DistilBERT alone.
+- Training times are not a fair comparison: the Bi-LSTM time covers three tuning runs, while the
+  DistilBERT time covers only the final training.
 
 ## Limitations
 Older English emails, the positive class includes spam, and the classes come from different
